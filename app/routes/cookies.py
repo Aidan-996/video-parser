@@ -1,29 +1,18 @@
 """cookies.txt 管理:上传(校验 Netscape 格式)、状态查询、删除。
 
-文件固定存放在项目 data/cookies.txt,解析时由 yt-dlp 自动加载。
+文件固定存放在项目 data/cookies.txt(见 config),解析时由 yt-dlp 自动加载。
 """
 from __future__ import annotations
 
 import datetime as dt
-from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, UploadFile
 
-PROJECT_DIR = Path(__file__).resolve().parent.parent
-DATA_DIR = PROJECT_DIR / "data"
-COOKIES_FILE = DATA_DIR / "cookies.txt"
+from .. import config
 
 MAX_COOKIES_SIZE = 1024 * 1024  # 1 MB
 
 router = APIRouter()
-
-
-def cookies_path() -> Path:
-    return COOKIES_FILE
-
-
-def cookies_exists() -> bool:
-    return COOKIES_FILE.is_file() and COOKIES_FILE.stat().st_size > 0
 
 
 def validate_netscape(text: str) -> tuple[bool, str]:
@@ -37,7 +26,7 @@ def validate_netscape(text: str) -> tuple[bool, str]:
         if s.startswith("#"):
             # curl 导出的 HttpOnly 行形如 "#HttpOnly_.domain\tTRUE\t..."
             if s.lower().startswith("#httponly_"):
-                parts = s[len("#httponly_"):].split("\t")
+                parts = s[len("#HttpOnly_"):].split("\t")
                 if len(parts) >= 7:
                     entries += 1
             elif "Netscape HTTP Cookie File" in s:
@@ -56,13 +45,14 @@ def validate_netscape(text: str) -> tuple[bool, str]:
 
 
 def cookies_status() -> dict:
-    if not cookies_exists():
+    """已上传时返回条目数、大小、更新时间与涉及站点(不返回 cookie 内容)。"""
+    if not config.cookies_file():
         return {"exists": False}
-    st = COOKIES_FILE.stat()
+    st = config.COOKIES_FILE.stat()
     domains: set[str] = set()
     entries = 0
     try:
-        text = COOKIES_FILE.read_text("utf-8", errors="replace")
+        text = config.COOKIES_FILE.read_text("utf-8", errors="replace")
         for line in text.splitlines():
             s = line.strip()
             if not s:
@@ -98,18 +88,17 @@ async def upload_cookies(file: UploadFile):
         raise HTTPException(status_code=400, detail="文件为空")
     if len(raw) > MAX_COOKIES_SIZE:
         raise HTTPException(status_code=400, detail="文件过大(超过 1MB),请确认导出的是 cookies.txt")
-    text = raw.decode("utf-8", errors="replace")
-    ok, msg = validate_netscape(text)
+    ok, msg = validate_netscape(raw.decode("utf-8", errors="replace"))
     if not ok:
         raise HTTPException(status_code=400, detail=msg)
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    COOKIES_FILE.write_bytes(raw)
+    config.DATA_DIR.mkdir(parents=True, exist_ok=True)
+    config.COOKIES_FILE.write_bytes(raw)
     return {"ok": True, "message": "cookies 已保存,之后解析会自动带上", **cookies_status()}
 
 
 @router.delete("/api/cookies")
 def delete_cookies():
-    if COOKIES_FILE.is_file():
-        COOKIES_FILE.unlink()
+    if config.COOKIES_FILE.is_file():
+        config.COOKIES_FILE.unlink()
         return {"ok": True, "deleted": True}
     return {"ok": True, "deleted": False}
