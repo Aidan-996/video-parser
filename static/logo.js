@@ -10,17 +10,22 @@
   const F = 3.6;                // 透视焦距
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const items = [];
+  // ?still:只绘制一帧、不循环(截图 / 低功耗场景);静态帧固定用一个中间时刻的姿态
+  const STILL = new URLSearchParams(location.search).has("still");
+  const STILL_T = 1800;
 
   function setup(canvas) {
     const css = canvas.clientWidth || 40;
-    const dpr = clamp(window.devicePixelRatio || 1, 1, 2.5);
+    // 大尺寸装饰画布(首屏背景)限制像素比并减淡辉光,避免每帧重绘拖慢页面
+    const big = css > 300;
+    const dpr = clamp(window.devicePixelRatio || 1, 1, big ? 1.5 : 2.5);
     canvas.width = Math.round(css * dpr);
     canvas.height = Math.round(css * dpr);
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // 网格密度随尺寸变化:小图标线少而粗,大图线密而细
     const st = {
-      canvas, ctx, css,
+      canvas, ctx, css, big,
       U: clamp(Math.round(css * 0.45), 12, 44),   // 截面圆圈数
       V: clamp(Math.round(css * 0.16), 5, 13),    // 纬线圈数
       lw: clamp(css * 0.03, 0.9, 2.2),
@@ -33,6 +38,8 @@
     }
     const i = items.findIndex((x) => x.canvas === canvas);
     if (i >= 0) items[i] = st; else items.push(st);
+    // 重设画布尺寸会清空内容:静态模式下在这里同步补画一帧,避免截图时恰好是空白
+    if (STILL) draw(st, STILL_T);
   }
 
   function project(x, y, z, cT, sT) {
@@ -98,7 +105,7 @@
     ctx.strokeStyle = grad;
     ctx.lineWidth = lw;
     ctx.shadowColor = "rgba(94, 234, 212, 0.55)";
-    ctx.shadowBlur = w * 0.14;
+    ctx.shadowBlur = w * (st.big ? 0.05 : 0.14);
     [0.38, 0.7, 1].forEach((alpha, i) => {
       ctx.globalAlpha = alpha;
       ctx.stroke(buckets[i]);
@@ -108,22 +115,24 @@
   }
 
   function loop(t) {
-    if (!document.hidden) for (const st of items) draw(st, t);
+    if (!document.hidden) {
+      const vh = window.innerHeight;
+      for (const st of items) {
+        // 滚出视口的画布(首屏背景)跳过绘制
+        const top = st.canvas.getBoundingClientRect().top;
+        if (top > vh || top + st.css < 0) continue;
+        draw(st, t);
+      }
+    }
     requestAnimationFrame(loop);
   }
 
   const init = () => document.querySelectorAll("canvas[data-logo]").forEach(setup);
   init();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
-  // ?still:只绘制一帧、不循环(截图 / 低功耗场景)
-  const STILL = new URLSearchParams(location.search).has("still");
-  const redraw = () => requestAnimationFrame((t) => items.forEach((st) => draw(st, t)));
   if ("ResizeObserver" in window) {
-    const ro = new ResizeObserver((entries) => {
-      entries.forEach((e) => setup(e.target));
-      if (STILL) redraw();
-    });
+    const ro = new ResizeObserver((entries) => entries.forEach((e) => setup(e.target)));
     document.querySelectorAll("canvas[data-logo]").forEach((c) => ro.observe(c));
   }
-  if (STILL) redraw(); else requestAnimationFrame(loop);
+  if (!STILL) requestAnimationFrame(loop);
 })();

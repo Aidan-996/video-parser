@@ -709,6 +709,49 @@ $("#platform-list").addEventListener("click", (e) => {
   toast(tile.dataset.hint);
 });
 
+/* ---------- 官网区块:截图画廊 + 滚动入场 ---------- */
+const STILL = document.documentElement.classList.contains("still");
+
+// 界面一览:点标签换截图;手机截图按原比例竖向展示,其余铺满舞台
+const galleryImg = $("#gallery-img");
+$$(".gtab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    if (tab.classList.contains("active") || !galleryImg) return;
+    $$(".gtab").forEach((t) => {
+      t.classList.toggle("active", t === tab);
+      t.setAttribute("aria-selected", t === tab ? "true" : "false");
+    });
+    // 先按目标比例占位,图片加载完再淡入,避免高度跳动
+    galleryImg.width = tab.dataset.w || 1280;
+    galleryImg.height = tab.dataset.h || 790;
+    galleryImg.alt = tab.dataset.alt || "";
+    $(".gallery-stage")?.classList.toggle("is-mobile", !!tab.dataset.mobile);
+    if (galleryImg.src !== new URL(tab.dataset.img, location.href).href) {
+      galleryImg.classList.add("loading");
+      galleryImg.src = tab.dataset.img;
+    }
+  });
+});
+galleryImg?.addEventListener("load", () => galleryImg.classList.remove("loading"));
+// 手机上默认展示手机端截图(桌面截图缩小后看不清);空闲时预载其余截图,切换时即时显示
+if (window.matchMedia?.("(max-width: 760px)").matches) $(".gtab[data-mobile]")?.click();
+window.addEventListener("load", () => $$(".gtab").forEach((t) => { new Image().src = t.dataset.img; }), { once: true });
+
+// 滚动入场:进入视口后加 .in,只触发一次;截图模式或浏览器不支持时直接显示
+const revealEls = $$(".reveal");
+if (STILL || !("IntersectionObserver" in window)) {
+  revealEls.forEach((el) => el.classList.add("in"));
+} else {
+  const io = new IntersectionObserver((entries) => {
+    for (const en of entries) {
+      if (!en.isIntersecting) continue;
+      en.target.classList.add("in");
+      io.unobserve(en.target);
+    }
+  }, { rootMargin: "0px 0px -40px 0px" });
+  revealEls.forEach((el) => io.observe(el));
+}
+
 // 主题
 function applyTheme(t) {
   document.documentElement.setAttribute("data-theme", t);

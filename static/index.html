@@ -7,13 +7,17 @@
 <title>VideoDL · 多平台视频下载工具</title>
 <meta name="description" content="开源的 YouTube / TikTok / X (Twitter) / Instagram 视频解析下载工具。粘贴链接、选择画质或 MP3,本地运行,不经第三方服务器。">
 <link rel="icon" href="./logo.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css?v=20270101b">
+<link rel="stylesheet" href="./style.css?v=20270101d">
 <script>
-/* 首屏绘制前应用已保存的主题,避免闪烁 */
+/* 首屏绘制前应用已保存的主题,避免闪烁;同时标记 JS 可用与截图模式(?still:入场动效直接呈现最终状态) */
 (function () {
+  var root = document.documentElement;
+  root.classList.add("js");
   try {
-    var t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("videodl-theme");
-    if (t === "dark") document.documentElement.setAttribute("data-theme", "dark");
+    var q = new URLSearchParams(location.search);
+    if (q.has("still")) root.classList.add("still");
+    var t = q.get("theme") || localStorage.getItem("videodl-theme");
+    if (t === "dark") root.setAttribute("data-theme", "dark");
   } catch (e) {}
 })();
 </script>
@@ -46,6 +50,13 @@
   <symbol id="i-clipboard" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></symbol>
   <symbol id="i-loader" viewBox="0 0 24 24"><path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/></symbol>
   <symbol id="i-github" viewBox="0 0 24 24"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+  <symbol id="i-cookie" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+  <symbol id="i-server" viewBox="0 0 24 24"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
 </svg>
 
 <header class="site-header">
@@ -58,6 +69,7 @@
     <nav class="nav-links" aria-label="主导航">
       <a href="#top">首页</a>
       <a href="#platforms">支持平台</a>
+      <a href="#features">特色</a>
       <a href="#guide">使用教程</a>
       <a href="#faq">常见问题</a>
     </nav>
@@ -73,14 +85,16 @@
   <nav class="mobile-nav" id="mobile-nav" aria-label="移动端导航">
     <a href="#top">首页</a>
     <a href="#platforms">支持平台</a>
+    <a href="#features">特色</a>
     <a href="#guide">使用教程</a>
     <a href="#faq">常见问题</a>
   </nav>
 </header>
 
 <main>
-  <!-- 首屏:左侧输入区,右侧解析预览卡片 -->
+  <!-- 首屏:左侧输入区,右侧解析预览卡片;背景是与 logo 同款的线框圆环 -->
   <section class="hero" id="hero">
+    <canvas class="hero-torus" data-logo aria-hidden="true"></canvas>
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <span class="pill"><svg class="icon"><use href="#i-bolt"/></svg>一站式多平台视频下载工具</span>
@@ -99,6 +113,13 @@
           <button type="submit" class="btn primary" id="btn-parse"><svg class="icon"><use href="#i-search"/></svg><span class="txt">立即解析</span></button>
         </form>
         <div class="hint" id="conn-hint"><span class="dot idle"></span>正在连接本地服务…</div>
+
+        <dl class="stats">
+          <div class="stat"><dt>支持平台</dt><dd>4<small>个</small></dd></div>
+          <div class="stat"><dt>并行连接</dt><dd>6<small>路</small></dd></div>
+          <div class="stat"><dt>1080p 准备耗时</dt><dd>≈3<small>秒 / 200 MB</small></dd></div>
+          <div class="stat"><dt>第三方服务器</dt><dd>0<small>个</small></dd></div>
+        </dl>
       </div>
 
       <article class="preview" id="preview" aria-live="polite">
@@ -114,89 +135,215 @@
   <!-- 支持平台 -->
   <section class="section" id="platforms">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head reveal">
         <div class="eyebrow">Supported Platforms</div>
         <h2>一个工具,连接多个平台</h2>
-        <p>覆盖四大主流平台,粘贴链接后自动识别来源</p>
+        <p>覆盖四大主流平台,粘贴链接后自动识别来源,分享文案和短链也能直接用</p>
       </div>
       <div class="platforms" id="platform-list">
-        <button class="tile" data-platform="tiktok" data-hint="粘贴 TikTok 视频链接,App 里复制的分享短链同样支持">
+        <button class="tile reveal" data-platform="tiktok" data-hint="粘贴 TikTok 视频链接,App 里复制的分享短链同样支持">
           <span class="app app-tiktok"><svg viewBox="0 0 24 24"><path d="M12.53.02C13.84 0 15.14.01 16.44 0c.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z" fill="currentColor"/></svg></span>
-          <span class="tile-text"><b>TikTok</b><small>短视频 · 图集除外</small></span>
+          <span class="tile-text"><b>TikTok</b><small>短视频 · 分享短链</small><code>vt.tiktok.com/…</code></span>
           <span class="chip" data-chip="tiktok">检测中</span>
         </button>
-        <button class="tile" data-platform="twitter" data-hint="粘贴 X(Twitter)的推文链接;关注者专属等内容需要先在设置里上传 Cookies">
+        <button class="tile reveal" data-platform="twitter" data-hint="粘贴 X(Twitter)的推文链接;关注者专属等内容需要先在设置里上传 Cookies">
           <span class="app app-x"><svg viewBox="0 0 24 24"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" fill="currentColor"/></svg></span>
-          <span class="tile-text"><b>X (Twitter)</b><small>推文视频 / GIF</small></span>
+          <span class="tile-text"><b>X (Twitter)</b><small>推文视频 · GIF</small><code>x.com/…/status/…</code></span>
           <span class="chip" data-chip="twitter">检测中</span>
         </button>
-        <button class="tile" data-platform="youtube" data-hint="粘贴 YouTube 视频链接,支持 youtu.be 短链与 Shorts">
+        <button class="tile reveal" data-platform="youtube" data-hint="粘贴 YouTube 视频链接,支持 youtu.be 短链与 Shorts">
           <span class="app app-yt"><svg viewBox="0 0 24 24"><path d="M21.58 7.19a2.5 2.5 0 0 0-1.76-1.77C18.25 5 12 5 12 5s-6.25 0-7.82.42a2.5 2.5 0 0 0-1.76 1.77A26 26 0 0 0 2 12a26 26 0 0 0 .42 4.81 2.5 2.5 0 0 0 1.76 1.77C5.75 19 12 19 12 19s6.25 0 7.82-.42a2.5 2.5 0 0 0 1.76-1.77A26 26 0 0 0 22 12a26 26 0 0 0-.42-4.81z" fill="#ff0033"/><path d="m10 15 5-3-5-3z" fill="#fff"/></svg></span>
-          <span class="tile-text"><b>YouTube</b><small>长视频 / Shorts</small></span>
+          <span class="tile-text"><b>YouTube</b><small>长视频 · Shorts · 最高 4K</small><code>youtu.be/…</code></span>
           <span class="chip" data-chip="youtube">检测中</span>
         </button>
-        <button class="tile" data-platform="instagram" data-hint="粘贴 Instagram 的 Reels / 帖子链接;多数内容需要先在设置里上传 Cookies">
+        <button class="tile reveal" data-platform="instagram" data-hint="粘贴 Instagram 的 Reels / 帖子链接;多数内容需要先在设置里上传 Cookies">
           <span class="app app-ig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span>
-          <span class="tile-text"><b>Instagram</b><small>Reels · 帖子视频</small></span>
+          <span class="tile-text"><b>Instagram</b><small>Reels · 帖子视频</small><code>instagram.com/reel/…</code></span>
           <span class="chip" data-chip="instagram">检测中</span>
         </button>
+      </div>
+      <p class="platform-note reveal">点击卡片即可把输入框引导到对应平台;状态标签实时反映本机是否已配置该平台的 Cookies。</p>
+    </div>
+  </section>
+
+  <!-- 界面一览 -->
+  <section class="section section-alt" id="gallery">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow">Interface</div>
+        <h2>界面一览</h2>
+        <p>真实的解析结果,不是效果图:每个分辨率一个选项,点封面就能播放</p>
+      </div>
+      <div class="gallery reveal">
+        <div class="gallery-tabs" role="tablist" aria-label="界面截图切换">
+          <button class="gtab active" role="tab" aria-selected="true" data-img="./img/home.webp" data-w="1280" data-h="790" data-alt="VideoDL 解析完成后的桌面界面">桌面 · 浅色</button>
+          <button class="gtab" role="tab" aria-selected="false" data-img="./img/dark.webp" data-w="1280" data-h="790" data-alt="VideoDL 深色主题">深色主题</button>
+          <button class="gtab" role="tab" aria-selected="false" data-img="./img/preview.webp" data-w="1280" data-h="1045" data-alt="在线预览:播放器展开到整张卡片">在线预览</button>
+          <button class="gtab" role="tab" aria-selected="false" data-img="./img/mobile.webp" data-w="390" data-h="1500" data-mobile="1" data-alt="手机端布局">手机端</button>
+        </div>
+        <figure class="gallery-frame">
+          <div class="browser-bar"><span class="b-dot r"></span><span class="b-dot y"></span><span class="b-dot g"></span><span class="b-url"><svg class="icon"><use href="#i-link"/></svg>127.0.0.1:8300</span></div>
+          <div class="gallery-stage"><img id="gallery-img" src="./img/home.webp" width="1280" height="790" alt="VideoDL 解析完成后的桌面界面"></div>
+        </figure>
       </div>
     </div>
   </section>
 
-  <!-- 界面预览 -->
-  <section class="section shot-sec" id="screenshot">
+  <!-- 特色 -->
+  <section class="section features-sec" id="features">
     <div class="wrap">
-      <div class="sec-head">
-        <div class="eyebrow">Preview</div>
-        <h2>解析完成后的样子</h2>
-        <p>每个分辨率一个选项,默认推荐 1080P;点封面即可在线预览</p>
+      <div class="sec-head reveal">
+        <div class="eyebrow">Features</div>
+        <h2>为"下载"这件小事,做到极致</h2>
+        <p>不是又一个套壳 yt-dlp 的网页:从解析、选格式到落盘,每一步都重新设计过</p>
       </div>
-      <figure class="shot">
-        <img src="./img/screenshot.webp" width="1280" height="790" loading="lazy" alt="VideoDL 解析完成后的界面:左侧粘贴链接,右侧显示封面、标题与可选画质">
-      </figure>
+      <div class="bento">
+        <article class="bcard span4 reveal">
+          <div class="bcopy">
+            <span class="bicon"><svg class="icon"><use href="#i-bolt"/></svg></span>
+            <h3>多连接并行加速</h3>
+            <p>平台 CDN 对单连接限速,服务端用 6 路连接并行分块拉取,再按序合并。高清视频几秒内准备完成,而不是等几分钟。</p>
+          </div>
+          <div class="bvisual par" aria-hidden="true">
+            <div class="par-stat"><b>200 MB</b><span>1080p 视频实测<br>约 3 秒准备完成</span></div>
+            <div class="par-bars"><i style="--d:0s"></i><i style="--d:.25s"></i><i style="--d:.5s"></i><i style="--d:.15s"></i><i style="--d:.4s"></i><i style="--d:.65s"></i></div>
+            <div class="par-label">6 路连接 · 8 MB 分块 · 自动重试</div>
+          </div>
+        </article>
+
+        <article class="bcard reveal">
+          <div class="bcopy">
+            <span class="bicon"><svg class="icon"><use href="#i-layers"/></svg></span>
+            <h3>每个分辨率一个选项</h3>
+            <p>自动挑最合适的封装与音轨,不再面对几十行相近的格式;默认推荐 1080P,带 4K / 2K / HD 徽标与体积估算。</p>
+          </div>
+          <div class="bvisual mini-list" aria-hidden="true">
+            <div class="mrow"><span class="mradio"></span>2160P <small>· MP4</small><em class="mbadge gold">4K</em><span class="msize">≈ 926 MB</span></div>
+            <div class="mrow sel"><span class="mradio"></span>1080P <small>· MP4</small><em class="mbadge">HD</em><em class="mrec">推荐</em><span class="msize">≈ 196 MB</span></div>
+            <div class="mrow"><span class="mradio"></span>MP3 <small>· 音频</small><span class="msize">≈ 7 MB</span></div>
+          </div>
+        </article>
+
+        <article class="bcard reveal">
+          <div class="bcopy">
+            <span class="bicon"><svg class="icon"><use href="#i-play"/></svg></span>
+            <h3>下载前先预览</h3>
+            <p>点封面即可在线播放任意画质,确认是想要的内容再下载,可随意拖动进度条。</p>
+          </div>
+          <div class="bvisual mini-player" aria-hidden="true">
+            <div class="mthumb"><span class="mplay"><svg class="icon"><use href="#i-play"/></svg></span><span class="mdur">5:14</span></div>
+            <div class="mtrack"><i></i></div>
+          </div>
+        </article>
+
+        <article class="bcard reveal">
+          <div class="bcopy">
+            <span class="bicon"><svg class="icon"><use href="#i-music"/></svg></span>
+            <h3>一键导出 MP3</h3>
+            <p>由最佳原声音轨在服务端转码,约 190 kbps 的 VBR,音质与体积兼顾。</p>
+          </div>
+          <div class="bvisual mini-wave" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <span class="mtag">MP3 · VBR ≈190 kbps</span>
+          </div>
+        </article>
+
+        <article class="bcard reveal">
+          <div class="bcopy">
+            <span class="bicon"><svg class="icon"><use href="#i-cookie"/></svg></span>
+            <h3>Cookies 是一等公民</h3>
+            <p>需要登录的内容在网页里上传 cookies.txt 即可,平台卡片实时显示配置状态,随时可删。</p>
+          </div>
+          <div class="bvisual mini-chips" aria-hidden="true">
+            <span class="chip"><svg class="icon"><use href="#i-check"/></svg>YouTube 可直接解析</span>
+            <span class="chip"><svg class="icon"><use href="#i-check"/></svg>X 已配置</span>
+            <span class="chip need">Instagram 需 Cookies</span>
+          </div>
+        </article>
+
+        <article class="bcard span6 reveal">
+          <div class="bcopy">
+            <span class="bicon"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <h3>本地运行,隐私优先</h3>
+            <p>解析引擎跑在你自己的电脑上。链接、Cookies、视频流都只在浏览器、本机服务与平台 CDN 之间传输——没有任何第三方服务器经手,也没有广告和上传。</p>
+          </div>
+          <div class="bvisual flow" aria-hidden="true">
+            <span class="fnode"><svg class="icon"><use href="#i-monitor"/></svg>浏览器</span>
+            <span class="farrow"><svg class="icon"><use href="#i-arrow"/></svg></span>
+            <span class="fnode hi"><svg class="icon"><use href="#i-laptop"/></svg>本机服务<small>yt-dlp + ffmpeg</small></span>
+            <span class="farrow"><svg class="icon"><use href="#i-arrow"/></svg></span>
+            <span class="fnode"><svg class="icon"><use href="#i-server"/></svg>平台 CDN</span>
+            <span class="fnode off"><svg class="icon"><use href="#i-x"/></svg>第三方服务器</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 为什么选择 -->
+  <section class="section section-alt" id="compare">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="eyebrow">Why VideoDL</div>
+        <h2>和其他方式比一比</h2>
+        <p>同样是把视频存下来,差别在隐私、速度和可控性</p>
+      </div>
+      <div class="compare reveal">
+        <table>
+          <thead>
+            <tr><th>能力</th><th>在线解析站</th><th>浏览器插件</th><th>桌面客户端</th><th class="hi">VideoDL</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>链接与 Cookies 不出本机</td><td><i class="no">✗</i></td><td><i class="yes">✓</i></td><td><i class="yes">✓</i></td><td class="hi"><i class="yes">✓</i></td></tr>
+            <tr><td>无需安装客户端,浏览器即用</td><td><i class="yes">✓</i></td><td><i class="no">✗</i></td><td><i class="no">✗</i></td><td class="hi"><i class="yes">✓</i></td></tr>
+            <tr><td>四个平台一个入口</td><td><i class="mid">部分</i></td><td><i class="mid">通常单一平台</i></td><td><i class="yes">✓</i></td><td class="hi"><i class="yes">✓</i></td></tr>
+            <tr><td>多连接并行加速高清下载</td><td><i class="mid">取决于站点</i></td><td><i class="no">✗</i></td><td><i class="mid">部分</i></td><td class="hi"><i class="yes">✓</i></td></tr>
+            <tr><td>下载前在线预览</td><td><i class="mid">少数</i></td><td><i class="no">✗</i></td><td><i class="mid">部分</i></td><td class="hi"><i class="yes">✓</i></td></tr>
+            <tr><td>MP3 导出与 Cookies 管理</td><td><i class="mid">部分</i></td><td><i class="no">✗</i></td><td><i class="mid">部分</i></td><td class="hi"><i class="yes">✓</i></td></tr>
+            <tr><td>开源、可自行部署</td><td><i class="no">✗</i></td><td><i class="mid">部分</i></td><td><i class="mid">部分</i></td><td class="hi"><i class="yes">✓</i><small>MIT</small></td></tr>
+          </tbody>
+        </table>
+        <p class="compare-note">对比基于各类工具的普遍情况,不针对任何具体产品。</p>
+      </div>
     </div>
   </section>
 
   <!-- 使用教程 -->
-  <section class="section section-alt" id="guide">
+  <section class="section" id="guide">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head reveal">
         <div class="eyebrow">How It Works</div>
         <h2>3 步下载,简单快捷</h2>
         <p>启动本地服务后,打开浏览器即可操作</p>
       </div>
       <div class="steps">
-        <div class="step">
+        <div class="step reveal">
           <span class="step-num">1</span>
           <span class="step-ic"><svg class="icon"><use href="#i-link"/></svg></span>
           <div><b>复制视频链接</b><p>在视频平台点「分享 → 复制链接」,分享文案里带链接也可以,短链同样支持。</p></div>
         </div>
-        <div class="step">
+        <div class="step reveal">
           <span class="step-num">2</span>
           <span class="step-ic"><svg class="icon"><use href="#i-search"/></svg></span>
           <div><b>粘贴并解析</b><p>粘贴到输入框,点「立即解析」,自动识别来源平台并展示封面、标题与可选格式。</p></div>
         </div>
-        <div class="step">
+        <div class="step reveal">
           <span class="step-num">3</span>
           <span class="step-ic"><svg class="icon"><use href="#i-down"/></svg></span>
           <div><b>选择格式下载</b><p>挑选画质或音频格式,高清音轨合并、MP3 转码都由本地服务完成后交给浏览器。</p></div>
         </div>
       </div>
 
-      <div class="features">
-        <div class="feat"><svg class="icon"><use href="#i-bolt"/></svg><b>多连接加速</b><p>6 连接并行分块拉取,几百 MB 的高清视频几秒内完成准备。</p></div>
-        <div class="feat"><svg class="icon"><use href="#i-music"/></svg><b>高清合并 &amp; MP3</b><p>自动合并最佳音轨,支持导出 MP4 / WebM 与 MP3 音频。</p></div>
-        <div class="feat"><svg class="icon"><use href="#i-laptop"/></svg><b>本地运行</b><p>链接与 Cookies 只在你自己的电脑上处理,不经过任何第三方服务器。</p></div>
-        <div class="feat"><svg class="icon"><use href="#i-phone"/></svg><b>全设备适配</b><p>自适应布局,电脑、平板与手机浏览器都能顺畅操作。</p></div>
-      </div>
-
-      <div class="run" id="run">
+      <div class="run reveal" id="run">
         <div class="run-intro">
           <div class="eyebrow">Self-host</div>
           <h3>在自己电脑上运行,约 1 分钟</h3>
           <p>解析与下载依赖运行 yt-dlp 的本地服务,克隆仓库后启动即可。Windows 双击 <code>run.bat</code>,首次运行会自动创建虚拟环境并安装依赖。</p>
           <p class="run-note">启动后打开 <a href="http://127.0.0.1:8300" target="_blank" rel="noopener">http://127.0.0.1:8300 <svg class="icon"><use href="#i-external"/></svg></a>。若你是从 GitHub Pages 打开本页,浏览器会询问是否允许访问本地网络,选择「允许」即可。</p>
+          <div class="run-links">
+            <a class="btn primary sm" href="https://github.com/Aidan-996/video-parser" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"/></svg>查看源码</a>
+            <a class="btn outline sm" href="https://github.com/Aidan-996/video-parser#%E9%83%A8%E7%BD%B2" target="_blank" rel="noopener"><svg class="icon"><use href="#i-server"/></svg>部署到公网</a>
+          </div>
         </div>
         <div class="run-codes">
           <div class="code-block">
@@ -219,14 +366,14 @@ uvicorn app.main:app --port 8300</code></pre>
   </section>
 
   <!-- 常见问题 -->
-  <section class="section" id="faq">
+  <section class="section section-alt" id="faq">
     <div class="wrap">
-      <div class="sec-head">
+      <div class="sec-head reveal">
         <div class="eyebrow">FAQ</div>
         <h2>常见问题</h2>
         <p>关于平台、格式与使用方式</p>
       </div>
-      <div class="faq">
+      <div class="faq reveal">
         <details open>
           <summary>支持哪些视频平台?</summary>
           <p>YouTube(含 Shorts)、TikTok(含分享短链)、X(Twitter)推文视频、Instagram(Reels / 帖子视频)。暂不支持图集、直播与播放列表批量下载。</p>
@@ -262,15 +409,31 @@ uvicorn app.main:app --port 8300</code></pre>
 
 <footer class="site-footer">
   <div class="wrap foot">
-    <a class="brand" href="#top">
-      <span class="logo" aria-hidden="true"><canvas class="logo-canvas" data-logo></canvas></span>
-      <b>VideoDL</b>
-    </a>
+    <div class="foot-brand">
+      <a class="brand" href="#top">
+        <span class="logo" aria-hidden="true"><canvas class="logo-canvas" data-logo></canvas></span>
+        <b>VideoDL</b>
+      </a>
+      <p>开源的多平台视频解析下载器。<br>本地运行,不经第三方服务器。</p>
+      <div class="foot-tags"><span>MIT License</span><span>Python 3.11+</span><span>yt-dlp</span></div>
+    </div>
+    <nav class="foot-col" aria-label="页面导航">
+      <b>页面</b>
+      <a href="#platforms">支持平台</a>
+      <a href="#features">特色</a>
+      <a href="#guide">使用教程</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+    <nav class="foot-col" aria-label="项目链接">
+      <b>项目</b>
+      <a href="https://github.com/Aidan-996/video-parser" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"/></svg>GitHub 仓库</a>
+      <a href="https://github.com/Aidan-996/video-parser/blob/main/LICENSE" target="_blank" rel="noopener"><svg class="icon"><use href="#i-check"/></svg>MIT License</a>
+      <a href="https://github.com/Aidan-996/video-parser/issues" target="_blank" rel="noopener"><svg class="icon"><use href="#i-alert"/></svg>问题反馈</a>
+    </nav>
+  </div>
+  <div class="wrap foot-bottom">
     <span>开源项目 · 非各平台官方产品 · 请遵守版权与平台规则</span>
-    <span class="foot-links">
-      <a href="https://github.com/Aidan-996/video-parser" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"/></svg>GitHub</a>
-      <span>© 2027 Aidan-996 · <a href="https://github.com/Aidan-996/video-parser/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></span>
-    </span>
+    <span>© 2027 Aidan-996 · <a href="https://github.com/Aidan-996/video-parser/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a></span>
   </div>
 </footer>
 
@@ -286,7 +449,7 @@ uvicorn app.main:app --port 8300</code></pre>
   <div class="dlg-body" id="history-list"></div>
 </dialog>
 
-<!-- 设置:服务地址 + Cookies -->
+<!-- 设置:服务地址 + 访问口令 + Cookies -->
 <dialog id="settingsDialog" class="dlg">
   <div class="dlg-head">
     <h3><svg class="icon"><use href="#i-gear"/></svg>设置</h3>
@@ -336,7 +499,7 @@ uvicorn app.main:app --port 8300</code></pre>
 <div class="toast" id="toast" role="status"></div>
 <iframe name="dl-frame" id="dl-frame" title="下载" hidden></iframe>
 <!-- 样式与脚本带版本号:旧版服务没发缓存头,浏览器可能一直用缓存的旧文件;改动后递增版本号 -->
-<script src="./logo.js?v=20270101b"></script>
-<script src="./app.js?v=20270101b"></script>
+<script src="./logo.js?v=20270101d"></script>
+<script src="./app.js?v=20270101d"></script>
 </body>
 </html>

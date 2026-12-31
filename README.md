@@ -115,7 +115,7 @@ video-parser/
 │   │   ├── staging.py     #   落盘成品与作业表（TTL 清理）
 │   │   └── router.py      #   /api/download /api/prepare /api/file/{id}
 │   └── routes/            # 其余接口：parse / cookies / health
-├── static/                # 前端与官网：原生 HTML / CSS / JS，无构建
+├── static/                # 前端与官网：原生 HTML / CSS / JS，无构建（img/ 为官网画廊用的截图）
 ├── tools/make_logo.py     # 生成 logo.svg
 ├── docs/screenshots/      # README 截图
 ├── .github/workflows/     # Pages 发布、Hugging Face Space 同步
@@ -200,7 +200,7 @@ X、Instagram 的多数内容，以及 YouTube 的年龄限制内容，不登录
 ## 许可与版权
 
 - **代码**:以 [MIT License](LICENSE) 开源,© 2027 Aidan-996。可自由使用、修改、分发(含商用),只需在副本中保留版权声明与许可证文本。
-- **项目标志与截图**(`static/logo.svg`、`docs/screenshots/`):随本项目一并以 MIT 许可发布。
+- **项目标志与截图**(`static/logo.svg`、`docs/screenshots/`、`static/img/`):随本项目一并以 MIT 许可发布。
 - **第三方组件**(各自的许可证,均允许商用再分发):
 
   | 组件 | 用途 | 许可证 |
