@@ -1,0 +1,38 @@
+# 把 static/ 目录(前端 + 项目主页)发布到 GitHub Pages。
+# 推送到 main 即自动部署;首次运行会自动为仓库开启 Pages(来源设为 GitHub Actions)。
+# 页面是纯静态的:解析与下载由访问者自己电脑上运行的本地服务完成。
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "static/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: static
+      - id: deploy
+        uses: actions/deploy-pages@v5

@@ -71,6 +71,23 @@ def ffmpeg_available() -> bool:
     return ffmpeg_path() is not None
 
 
+def format_kind(f: dict) -> str:
+    """direct: http(s) 直链可流式转发;merge: 需 ffmpeg 与音轨合并;remux: HLS 等需 ffmpeg 转封装。
+
+    X(Twitter) 的 HLS 变体不填 acodec(None)但实际含音轨:有 abr 的视为"单文件带声"。
+    """
+    has_v = f.get("vcodec") not in (None, "none")
+    has_a = f.get("acodec") not in ("none",) and (
+        f.get("acodec") is not None or (f.get("abr") or 0) > 0
+    )
+    proto = f.get("protocol") or ""
+    if has_v and has_a:
+        return "direct" if proto in ("https", "http") else "remux"
+    if has_v:
+        return "merge"
+    return "direct" if proto in ("https", "http") else "remux"
+
+
 def validate_url(url: str) -> str:
     """校验 URL 是否在支持的平台白名单内;通过则返回平台 key,否则抛 ParseError。"""
     if not url or len(url) > 2048:
@@ -262,6 +279,13 @@ def _quality_label(f: dict) -> str:
     return "音频"
 
 
+def _prefer(new: dict, old: dict) -> bool:
+    """同组格式里更值得保留的一个:原声优先于响度均衡(DRC),其次体积更大(码率更高)。"""
+    if new["drc"] != old["drc"]:
+        return old["drc"]
+    return (new["filesize"] or 0) > (old["filesize"] or 0)
+
+
 def normalize(info: dict, platform: str, url: str) -> dict:
     """把 yt-dlp info 标准化为前端需要的结构。"""
     fmts: list[dict] = []
@@ -297,6 +321,9 @@ def normalize(info: dict, platform: str, url: str) -> dict:
             "filesize": f.get("filesize") or f.get("filesize_approx"),
             "video": has_v,
             "audio": has_a,
+            "kind": format_kind(f),
+            # 响度均衡(DRC)变体:同码率下默认让位给原声音轨
+            "drc": str(f.get("format_id")).endswith("-drc") or "drc" in (f.get("format_note") or "").lower(),
             "note": f.get("format_note") or "",
         })
 
@@ -311,7 +338,7 @@ def normalize(info: dict, platform: str, url: str) -> dict:
         else:
             key = ("x", f["height"], f["ext"])
         old = seen.get(key)
-        if old is None or (f["filesize"] or 0) > (old["filesize"] or 0):
+        if old is None or _prefer(new=f, old=old):
             seen[key] = f
     fmts = list(seen.values())
 
@@ -332,6 +359,14 @@ def normalize(info: dict, platform: str, url: str) -> dict:
 
     preview = next((f["id"] for f in fmts if f["video"] and f["audio"] and f["ext"] == "mp4" and f["height"]), None)
 
+    # 画面尺寸:优先取视频级信息,否则取面积最大的视频格式(用于前端按竖屏/横屏排封面)
+    w, h = info.get("width"), info.get("height")
+    if not (w and h):
+        sized = [f for f in fmts if f["video"] and f.get("width") and f.get("height")]
+        if sized:
+            best = max(sized, key=lambda f: f["width"] * f["height"])
+            w, h = best["width"], best["height"]
+
     return {
         "platform": platform,
         "platform_label": PLATFORM_LABELS[platform],
@@ -339,6 +374,9 @@ def normalize(info: dict, platform: str, url: str) -> dict:
         "title": info.get("title") or "未知标题",
         "uploader": info.get("uploader") or info.get("channel") or info.get("uploader_id") or "",
         "duration": info.get("duration"),
+        "width": w,
+        "height": h,
+        "aspect": round(w / h, 4) if (w and h) else None,
         "thumbnail": info.get("thumbnail"),
         "webpage_url": info.get("webpage_url") or url,
         "is_live": bool(info.get("is_live")),
