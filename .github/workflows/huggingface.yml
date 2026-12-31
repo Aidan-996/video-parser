@@ -1,0 +1,50 @@
+# 把后端同步到一个 Hugging Face Space(Docker 类型),得到一个可公网访问的解析服务。
+# 这是可选项,需要先在仓库 Settings → Secrets and variables → Actions 里配置:
+#   Variable  HF_SPACE   形如 用户名/空间名(Space 需先在 Hugging Face 上创建,Docker 类型)
+#   Secret    HF_TOKEN   Hugging Face 的写权限令牌(Settings → Access Tokens)
+# 没配置 HF_SPACE 时这个工作流会直接跳过,不影响其他部署。
+name: Sync backend to Hugging Face Space
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "static/**"
+      - "requirements.txt"
+      - "Dockerfile"
+      - ".github/workflows/huggingface.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: hf-space
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    if: ${{ vars.HF_SPACE != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Prepare Space files
+        run: |
+          mkdir -p space
+          cp -r app static requirements.txt Dockerfile space/
+          cat > space/README.md <<'EOF'
+          ---
+          title: VideoDL
+          emoji: 🎬
+          colorFrom: blue
+          colorTo: indigo
+          sdk: docker
+          app_port: 8300
+          pinned: false
+          ---
+          VideoDL 视频解析下载器后端。项目说明见 GitHub: Aidan-996/video-parser
+          EOF
+      - name: Upload to Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          pip install -q huggingface_hub
+          hf upload "${{ vars.HF_SPACE }}" space . --repo-type=space

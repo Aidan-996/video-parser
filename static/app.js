@@ -24,6 +24,25 @@ function resolveApi() {
 let API = resolveApi();
 const api = (path) => API + path;
 
+/* 访问口令:服务端设置了 VIDEODL_TOKEN(公网部署)时才需要,本地自用留空 */
+let TOKEN = "";
+try { TOKEN = localStorage.getItem("videodl-token") || ""; } catch (e) {}
+
+async function apiFetch(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  if (TOKEN) headers["X-VideoDL-Token"] = TOKEN;
+  return fetch(api(path), { ...options, headers });
+}
+
+// iframe 下载与 <video> 预览带不了请求头,口令改走查询参数
+function withToken(path) {
+  if (!TOKEN) return path;
+  return path + (path.includes("?") ? "&" : "?") + "token=" + encodeURIComponent(TOKEN);
+}
+
+const needToken = (res, data) => res.status === 401 || /口令/.test(data?.error || "");
+const TOKEN_MESSAGE = "访问口令缺失或不正确,请在右上角「设置」里填写";
+
 /* ---------- 通用 ---------- */
 const PLATFORM_NAMES = { youtube: "YouTube", tiktok: "TikTok", twitter: "X (Twitter)", instagram: "Instagram" };
 const DOMAINS = [
@@ -111,7 +130,7 @@ async function probeHealth() {
   try {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 5000);
-    const res = await fetch(api("/api/health"), { signal: ctl.signal, cache: "no-store" });
+    const res = await apiFetch("/api/health", { signal: ctl.signal, cache: "no-store" });
     clearTimeout(timer);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     health.ffmpeg = !!(await res.json()).ffmpeg;
@@ -192,7 +211,8 @@ function renderError(msg) {
   state.card = "error";
   state.video = null;
   const needCookies = /cookies/i.test(msg);
-  const needConn = health.ok === false;
+  const needConn = health.ok === false && !/口令/.test(msg);
+  const needToken = /口令/.test(msg);
   $("#pv-body").innerHTML = `
     <div class="err">
       <div class="err-head"><svg class="icon"><use href="#i-alert"/></svg>解析失败</div>
@@ -200,6 +220,7 @@ function renderError(msg) {
       <div class="err-actions">
         <button type="button" class="btn primary sm" data-action="retry"><svg class="icon"><use href="#i-refresh"/></svg>重试</button>
         ${needCookies ? `<button type="button" class="btn outline sm" data-action="settings"><svg class="icon"><use href="#i-upload"/></svg>上传 Cookies</button>` : ""}
+        ${needToken ? `<button type="button" class="btn outline sm" data-action="settings"><svg class="icon"><use href="#i-gear"/></svg>打开设置</button>` : ""}
         ${needConn ? `<a class="btn outline sm" href="#run">查看启动方法</a>` : ""}
       </div>
     </div>
@@ -370,13 +391,14 @@ async function parseUrl(raw) {
   setParsing(true);
   renderLoading();
   try {
-    const res = await fetch(api("/api/parse"), {
+    const res = await apiFetch("/api/parse", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url }),
     });
     const data = await res.json().catch(() => ({}));
     if (seq !== parseSeq) return;
+    if (needToken(res, data)) throw new Error(TOKEN_MESSAGE);
     if (!res.ok || !data.ok) throw new Error(data.error || `解析失败(HTTP ${res.status})`);
     onParsed(data.video);
   } catch (e) {
@@ -392,7 +414,7 @@ async function parseUrl(raw) {
 async function prepare(o) {
   let res;
   try {
-    res = await fetch(api("/api/prepare"), {
+    res = await apiFetch("/api/prepare", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url: state.video.webpage_url, fmt: o.id }),
@@ -401,6 +423,7 @@ async function prepare(o) {
     throw new Error(connErrorMessage());
   }
   const data = await res.json().catch(() => ({}));
+  if (needToken(res, data)) throw new Error(TOKEN_MESSAGE);
   if (!res.ok || !data.ready) throw new Error(data.error || `准备失败(HTTP ${res.status})`);
   return data;
 }
@@ -433,7 +456,7 @@ async function download() {
     clearInterval(timer);
     if (seq !== dlSeq) return;
     // 用隐藏 iframe 触发下载:响应带 Content-Disposition,页面不会跳转
-    $("#dl-frame").src = api(data.href);
+    $("#dl-frame").src = api(withToken(data.href));
     setDlState("done", "已开始下载");
     toast(data.staged && data.size ? `已准备好(${fmtSize(data.size)}),浏览器开始下载` : "已开始下载,请留意浏览器下载栏", "success");
     setTimeout(() => {
@@ -477,7 +500,7 @@ async function playPreview() {
     const data = await prepare(o);
     if (seq !== playSeq || !state.playing) return;
     const video = $("video", thumb);
-    video.src = api(data.href) + (data.href.includes("?") ? "&" : "?") + "inline=true";
+    video.src = api(withToken(data.href + (data.href.includes("?") ? "&" : "?") + "inline=true"));
     video.addEventListener("loadedmetadata", () => {
       if (seq !== playSeq) return;
       $(".player-msg", thumb)?.remove();
@@ -556,8 +579,9 @@ async function loadCookiesStatus() {
   const box = $("#cookies-status");
   if (!box) return;
   try {
-    const res = await fetch(api("/api/cookies"), { cache: "no-store" });
+    const res = await apiFetch("/api/cookies", { cache: "no-store" });
     const st = await res.json();
+    if (res.status === 401) throw new Error("口令");
     if (!st.exists) {
       box.innerHTML = `<b>未上传 cookies.txt</b><br>解析需要登录的内容(X、Instagram、年龄限制视频)时会失败`;
     } else {
@@ -566,7 +590,9 @@ async function loadCookiesStatus() {
     $("#btn-del-cookies").disabled = !st.exists;
     renderPlatformChips(st);
   } catch (e) {
-    box.innerHTML = `读取 cookies 状态失败,请确认本地服务已启动${API ? `(${esc(API)})` : ""}`;
+    box.innerHTML = /口令/.test(e.message)
+      ? "需要访问口令:请在上方「访问口令」里填写后保存"
+      : `读取 cookies 状态失败,请确认本地服务已启动${API ? `(${esc(API)})` : ""}`;
     renderPlatformChips(null);
   }
 }
@@ -575,8 +601,9 @@ async function uploadCookies(file) {
   const fd = new FormData();
   fd.append("file", file);
   try {
-    const res = await fetch(api("/api/cookies"), { method: "POST", body: fd });
+    const res = await apiFetch("/api/cookies", { method: "POST", body: fd });
     const data = await res.json().catch(() => ({}));
+    if (res.status === 401) throw new Error(TOKEN_MESSAGE);
     if (!res.ok) throw new Error(data.detail || data.error || "上传失败");
     toast(data.message || "cookies 已保存", "success");
   } catch (e) {
@@ -588,7 +615,8 @@ async function uploadCookies(file) {
 async function deleteCookies() {
   if (!confirm("确定删除已保存的 cookies.txt 吗?")) return;
   try {
-    const res = await fetch(api("/api/cookies"), { method: "DELETE" });
+    const res = await apiFetch("/api/cookies", { method: "DELETE" });
+    if (res.status === 401) throw new Error(TOKEN_MESSAGE);
     if (!res.ok) throw new Error();
     toast("已删除 cookies", "success");
   } catch (e) {
@@ -718,6 +746,7 @@ $("#btn-clear-history").addEventListener("click", () => {
 });
 $("#btn-settings").addEventListener("click", () => {
   $("#api-input").value = API;
+  $("#token-input").value = TOKEN;
   openDialog("#settingsDialog");
   renderHealth();
   loadCookiesStatus();
@@ -732,6 +761,13 @@ $("#api-form").addEventListener("submit", async (e) => {
   renderHealth();
   const ok = await probeHealth();
   toast(ok ? "已连接本地服务" : "连接失败,请确认服务已启动", ok ? "success" : "error");
+  loadCookiesStatus();
+});
+$("#token-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  TOKEN = $("#token-input").value.trim();
+  try { localStorage.setItem("videodl-token", TOKEN); } catch (e) {}
+  toast(TOKEN ? "访问口令已保存" : "已清除访问口令", "success");
   loadCookiesStatus();
 });
 $("#btn-upload-cookies").addEventListener("click", () => $("#cookies-file").click());

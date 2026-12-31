@@ -278,12 +278,19 @@ uvicorn app.main:app --port 8300</code></pre>
   </div>
   <div class="dlg-body">
     <div class="set-group">
-      <div class="set-title">本地服务</div>
+      <div class="set-title">服务连接</div>
       <div class="set-row">
         <div class="set-text"><b>服务地址</b><p>页面通过这个地址调用解析与下载接口,留空表示与页面同源。</p></div>
         <form class="set-form" id="api-form">
           <input id="api-input" type="text" spellcheck="false" placeholder="http://127.0.0.1:8300">
           <button class="btn outline sm" type="submit">保存并连接</button>
+        </form>
+      </div>
+      <div class="set-row">
+        <div class="set-text"><b>访问口令</b><p>服务端设置了访问口令(公网部署)时填写;本地自用留空。</p></div>
+        <form class="set-form" id="token-form">
+          <input id="token-input" type="password" autocomplete="off" placeholder="留空 = 不使用">
+          <button class="btn outline sm" type="submit">保存</button>
         </form>
       </div>
       <div class="set-row">

@@ -34,6 +34,32 @@
 > .venv\Scripts\python -m uvicorn app.main:app --host 127.0.0.1 --port 8300
 > ```
 
+## 部署到公网(可选)
+
+GitHub Pages 只托管页面,解析与下载始终需要一个运行本项目的服务。想离开自己电脑也能用,有两种免费做法。**无论哪种,公网可见的服务都必须设置访问口令**(`VIDEODL_TOKEN`),否则任何人都能用你的服务和你上传的 Cookies:
+
+```
+set VIDEODL_TOKEN=一段随机字符串
+```
+
+设置后,打开页面在右上角「设置 → 访问口令」里填同样的内容即可。
+
+### 方式一:自己电脑 + Cloudflare Tunnel(最稳)
+
+解析仍走这台电脑的家庭宽带,平台风控概率最低;电脑关机服务即停。双击 `tunnel.bat`,按提示设置口令,窗口里会打印一个 `https://xxxx.trycloudflare.com` 地址(每次启动会变),填到网页「设置 → 服务地址」,手机、平板都能用。
+
+### 方式二:Hugging Face Space(不用开电脑)
+
+1. 在 Hugging Face 新建一个 Space,类型选 **Docker**(建议设为私有)
+2. 在 Space 的 Settings 里添加变量 `VIDEODL_TOKEN`
+3. 在本仓库 Settings → Secrets and variables → Actions 里添加:Variable `HF_SPACE`(形如 `用户名/空间名`)、Secret `HF_TOKEN`(Hugging Face 的写权限令牌)
+
+之后每次推送到 `main`,工作流 `.github/workflows/huggingface.yml` 会自动把后端同步到 Space,地址是 `https://<用户名>-<空间名>.hf.space`。
+
+> 注意:云端主机的 IP 是机房 IP,YouTube、TikTok 对此风控很严,经常要求登录或直接拒绝;X、Instagram 则必须上传 Cookies。方式二的成功率明显低于方式一,空闲一段时间后 Space 还会休眠,首次访问需要等待唤醒。
+
+`Dockerfile` 也可直接用于 Koyeb、自有服务器等任何能跑容器的地方:`docker run -p 8300:8300 -e VIDEODL_TOKEN=... -v videodl-data:/app/data videodl`。
+
 ## 部署到 GitHub Pages
 
 仓库自带 GitHub Actions 工作流(`.github/workflows/pages.yml`),把 `static/` 发布为项目主页,推送到 `main` 即自动部署,首次运行会自动开启 Pages。
