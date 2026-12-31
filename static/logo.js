@@ -112,9 +112,15 @@
   const init = () => document.querySelectorAll("canvas[data-logo]").forEach(setup);
   init();
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  // ?still:只绘制一帧、不循环(截图 / 低功耗场景)
+  const STILL = new URLSearchParams(location.search).has("still");
+  const redraw = () => requestAnimationFrame((t) => items.forEach((st) => draw(st, t)));
   if ("ResizeObserver" in window) {
-    const ro = new ResizeObserver((entries) => entries.forEach((e) => setup(e.target)));
+    const ro = new ResizeObserver((entries) => {
+      entries.forEach((e) => setup(e.target));
+      if (STILL) redraw();
+    });
     document.querySelectorAll("canvas[data-logo]").forEach((c) => ro.observe(c));
   }
-  requestAnimationFrame(loop);
+  if (STILL) redraw(); else requestAnimationFrame(loop);
 })();
