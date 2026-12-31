@@ -1,3 +1,6 @@
+# VideoDL - 多平台视频解析下载器
+# Copyright (c) 2027 Aidan-996. 以 MIT 许可证发布,详见仓库根目录的 LICENSE。
+
 """cookies.txt 管理:上传(校验 Netscape 格式)、状态查询、删除。
 
 文件固定存放在项目 data/cookies.txt(见 config),解析时由 yt-dlp 自动加载。

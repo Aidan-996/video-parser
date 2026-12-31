@@ -1,4 +1,5 @@
 @echo off
+rem VideoDL - Copyright (c) 2027 Aidan-996, MIT License
 setlocal EnableExtensions
 chcp 65001 >nul
 cd /d "%~dp0"
@@ -10,7 +11,7 @@ if exist "%LOCALAPPDATA%\Programs\Python\Python312\python.exe" set "PYTHON=%LOCA
 if not defined PYTHON ( where py >nul 2>nul && set "PYTHON=py -3" )
 if not defined PYTHON ( where python >nul 2>nul && set "PYTHON=python" )
 if not defined PYTHON (
-  echo [ERROR] 未找到 Python,请先安装 Python 3.10+: https://www.python.org/downloads/
+  echo [ERROR] 未找到 Python,请先安装 Python 3.11+: https://www.python.org/downloads/
   pause
   exit /b 1
 )

@@ -1,3 +1,6 @@
+/* VideoDL - 多平台视频解析下载器
+   Copyright (c) 2027 Aidan-996 · MIT License(见仓库根目录的 LICENSE) */
+
 /* VideoDL 标志:线框圆环面(torus)。Canvas 实时绘制,圆环缓慢自转并轻轻翻滚。
  * 用法:<span class="logo"><canvas data-logo></canvas></span>
  * 没有 JS 时显示 .logo 背景里的静态 logo.svg。静态版由 tools/make_logo.py 生成,几何与配色和这里一致。

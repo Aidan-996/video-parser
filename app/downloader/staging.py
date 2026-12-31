@@ -1,3 +1,6 @@
+# VideoDL - 多平台视频解析下载器
+# Copyright (c) 2027 Aidan-996. 以 MIT 许可证发布,详见仓库根目录的 LICENSE。
+
 """落盘成品与作业表。
 
 需要 ffmpeg 的格式先处理成完整文件,放在 data/tmp 下的独立目录里并登记为"作业";

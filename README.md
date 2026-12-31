@@ -6,13 +6,13 @@
 
 **多平台视频解析下载器** —— 粘贴 YouTube / TikTok / X (Twitter) / Instagram 的视频链接，选择画质或 MP3，浏览器直接下载。
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=fff)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=fff)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=fff)](https://fastapi.tiangolo.com/)
 [![yt-dlp](https://img.shields.io/badge/engine-yt--lp-FF0000?logo=youtube&logoColor=fff)](https://github.com/yt-dlp/yt-dlp)
 [![License](https://img.shields.io/badge/License-MIT-4c1)](LICENSE)
 [![GitHub Pages](https://img.shields.io/badge/官网-GitHub%20Pages-222?logo=githubpages&logoColor=fff)](https://aidan-996.github.io/video-parser/)
 
-[官网](https://aidan-996.github.io/video-parser/) · [截图](#截图) · [快速开始](#快速开始) · [部署](#部署) · [项目结构](#项目结构) · [常见问题](#常见问题)
+[官网](https://aidan-996.github.io/video-parser/) · [截图](#截图) · [快速开始](#快速开始) · [部署](#部署) · [项目结构](#项目结构) · [常见问题](#常见问题) · [许可与版权](#许可与版权)
 
 </div>
 
@@ -39,7 +39,7 @@
 
 ## 快速开始
 
-1. 安装 [Python 3.10+](https://www.python.org/downloads/)
+1. 安装 [Python 3.11+](https://www.python.org/downloads/)
 2. （推荐）安装 ffmpeg，用于高清音轨合并、HLS 转封装与 MP3 转码：`winget install ffmpeg`（macOS：`brew install ffmpeg`）
 3. **Windows 双击 `run.bat`** —— 首次运行自动创建虚拟环境并安装依赖，然后启动服务并打开浏览器
 
@@ -121,7 +121,9 @@ video-parser/
 ├── .github/workflows/     # Pages 发布、Hugging Face Space 同步
 ├── run.bat / tunnel.bat   # 本地启动 / 内网穿透
 ├── Dockerfile
-└── requirements.txt
+├── pyproject.toml         # 包元数据(名称、版本、许可证、依赖)
+├── requirements.txt
+└── LICENSE                # MIT
 ```
 
 依赖方向自上而下：`config → errors → platform / ffmpeg → engine → formats → downloader → routes → main`，每一层只依赖更底层的模块。
@@ -195,6 +197,20 @@ X、Instagram 的多数内容，以及 YouTube 的年龄限制内容，不登录
 - 所有解析、下载都在本机完成，服务不把链接转发给任何第三方接口
 - 本项目仅供个人学习、研究与内容备份使用；下载内容请遵守来源平台的服务条款与版权规定，勿用于商业用途或二次分发
 
-## License
+## 许可与版权
 
-[MIT](LICENSE) © 2027 Aidan-996
+- **代码**:以 [MIT License](LICENSE) 开源,© 2027 Aidan-996。可自由使用、修改、分发(含商用),只需在副本中保留版权声明与许可证文本。
+- **项目标志与截图**(`static/logo.svg`、`docs/screenshots/`):随本项目一并以 MIT 许可发布。
+- **第三方组件**(各自的许可证,均允许商用再分发):
+
+  | 组件 | 用途 | 许可证 |
+  |---|---|---|
+  | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | 解析引擎 | [Unlicense](https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE)(公有领域) |
+  | [FastAPI](https://github.com/fastapi/fastapi) / [Starlette](https://github.com/encode/starlette) | Web 框架 | MIT / BSD-3-Clause |
+  | [httpx](https://github.com/encode/httpx) / [uvicorn](https://github.com/encode/uvicorn) | HTTP 客户端 / 服务器 | BSD-3-Clause |
+  | [pydantic](https://github.com/pydantic/pydantic) | 请求校验 | MIT |
+  | [curl_cffi](https://github.com/lexiforest/curl_cffi) | 浏览器 TLS 模拟(TikTok 等) | MIT |
+  | [FFmpeg](https://ffmpeg.org) | 合并、转封装、转码(外部程序) | LGPL-2.1+ / GPL-2.0+(取决于构建) |
+
+- **商标声明**:YouTube、TikTok、X (Twitter)、Instagram 的名称与标志归其各自所有者所有。本项目是独立的开源工具,与上述平台无关联,也未获其背书。
+- **下载的内容**:本许可证只覆盖本项目的代码与素材,不涵盖通过它下载的任何视频或音频;这些内容受来源平台的服务条款与当地版权法约束。

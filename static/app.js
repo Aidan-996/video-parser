@@ -1,3 +1,6 @@
+/* VideoDL - 多平台视频解析下载器
+   Copyright (c) 2027 Aidan-996 · MIT License(见仓库根目录的 LICENSE) */
+
 /* VideoDL 前端逻辑(原生 JS,无构建) */
 "use strict";
 

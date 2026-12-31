@@ -1,4 +1,5 @@
 @echo off
+rem VideoDL - Copyright (c) 2027 Aidan-996, MIT License
 setlocal EnableExtensions
 chcp 65001 >nul
 cd /d "%~dp0"

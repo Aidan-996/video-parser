@@ -1,3 +1,6 @@
+# VideoDL - 多平台视频解析下载器
+# Copyright (c) 2027 Aidan-996. 以 MIT 许可证发布,详见仓库根目录的 LICENSE。
+
 """生成项目标志 static/logo.svg:线框圆环面(torus)的静态版本。
 
 用法:  python tools/make_logo.py
@@ -54,6 +57,7 @@ def main():
     )
     stars = "".join(f'<circle cx="{x}" cy="{y}" r="{rr}" fill="#fff" opacity="{o}"/>' for x, y, rr, o in STARS)
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {SIZE} {SIZE}">
+<!-- VideoDL logo · Copyright (c) 2027 Aidan-996 · MIT License -->
 <defs>
 <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b4b70"/><stop offset="1" stop-color="#0a2136"/></linearGradient>
 <radialGradient id="glow" cx="50%" cy="56%" r="50%"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".3"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></radialGradient>

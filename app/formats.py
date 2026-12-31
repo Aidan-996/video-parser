@@ -1,3 +1,6 @@
+# VideoDL - 多平台视频解析下载器
+# Copyright (c) 2027 Aidan-996. 以 MIT 许可证发布,详见仓库根目录的 LICENSE。
+
 """格式标准化:把 yt-dlp 的原始格式列表整理成前端直接可用的结构。"""
 from __future__ import annotations
 

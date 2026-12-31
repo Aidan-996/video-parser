@@ -1,3 +1,6 @@
+# VideoDL - 多平台视频解析下载器
+# Copyright (c) 2027 Aidan-996. 以 MIT 许可证发布,详见仓库根目录的 LICENSE。
+
 """需要 ffmpeg 的格式:合并(仅视频流 + 音轨)、转封装(HLS)、转码(MP3)。
 
 优先"并行落盘 → 本地 ffmpeg 处理 → 等浏览器取走"(staged_*),返回 StagedFile;

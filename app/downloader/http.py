@@ -1,3 +1,6 @@
+# VideoDL - 多平台视频解析下载器
+# Copyright (c) 2027 Aidan-996. 以 MIT 许可证发布,详见仓库根目录的 LICENSE。
+
 """HTTP 拉取层:多连接并行分块下载、直链流式转发(Range 透传)。
 
 复用 yt-dlp 格式自带的 http_headers(User-Agent / Referer / Cookie),避免被 CDN 风控拒绝。
@@ -196,6 +199,9 @@ async def direct_stream(fmt: dict, request: Request, filename: str, inline: bool
     if upstream.status_code >= 400:
         await upstream.aclose()
         await client.aclose()
+        if upstream.status_code == 403:
+            # 链接过期,或平台对短时间内反复下载同一视频的 IP 做了限流
+            raise DownloadError("视频 CDN 拒绝了请求(403)。请重新解析后再试;若仍失败,多半是平台限流,过几分钟再下载,或在「设置」里上传 cookies.txt")
         raise DownloadError(f"CDN 返回 {upstream.status_code},链接可能已过期,请重新解析后再下载")
 
     out_headers = {

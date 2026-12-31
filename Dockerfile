@@ -1,3 +1,5 @@
+# VideoDL 后端镜像 - Copyright (c) 2027 Aidan-996, MIT License
+
 # VideoDL 后端镜像:Python + ffmpeg,可直接部署到 Hugging Face Space、Koyeb、自有服务器等。
 # 构建并运行:
 #   docker build -t videodl .

@@ -1,3 +1,6 @@
+# VideoDL - 多平台视频解析下载器
+# Copyright (c) 2027 Aidan-996. 以 MIT 许可证发布,详见仓库根目录的 LICENSE。
+
 """文件名与下载响应头的公共工具(解析层与下载层共用)。"""
 from __future__ import annotations
 

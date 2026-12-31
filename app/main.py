@@ -1,3 +1,6 @@
+# VideoDL - 多平台视频解析下载器
+# Copyright (c) 2027 Aidan-996. 以 MIT 许可证发布,详见仓库根目录的 LICENSE。
+
 """FastAPI 入口:只负责装配——生命周期、中间件、异常处理、路由挂载、静态前端。
 
 各层实现见:config(配置)/ platform(平台)/ engine(yt-dlp)/ formats(格式标准化)/
