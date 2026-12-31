@@ -1,0 +1,13 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# 本地数据:cookies.txt(登录凭证)与下载临时文件,绝不提交
+data/
+
+# 本地环境
+.env
+*.log
+.DS_Store
+Thumbs.db
