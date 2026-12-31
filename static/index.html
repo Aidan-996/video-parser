@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VideoDL · 多平台视频下载工具</title>
 <meta name="description" content="开源的 YouTube / TikTok / X (Twitter) / Instagram 视频解析下载工具。粘贴链接、选择画质或 MP3,本地运行,不经第三方服务器。">
-<link rel="icon" href="./favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="./style.css">
+<link rel="icon" href="./logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./style.css?v=20270101b">
 <script>
 /* 首屏绘制前应用已保存的主题,避免闪烁 */
 (function () {
@@ -50,7 +50,7 @@
 <header class="site-header">
   <div class="wrap nav">
     <a class="brand" href="#top">
-      <span class="logo"><svg class="icon logo-ic"><use href="#i-play"/></svg></span>
+      <span class="logo" aria-hidden="true"><canvas class="logo-canvas" data-logo></canvas></span>
       <b>VideoDL</b>
       <small>多平台视频下载工具</small>
     </a>
@@ -247,7 +247,7 @@ uvicorn app.main:app --port 8300</code></pre>
 <footer class="site-footer">
   <div class="wrap foot">
     <a class="brand" href="#top">
-      <span class="logo"><svg class="icon logo-ic"><use href="#i-play"/></svg></span>
+      <span class="logo" aria-hidden="true"><canvas class="logo-canvas" data-logo></canvas></span>
       <b>VideoDL</b>
     </a>
     <span>开源项目 · 非各平台官方产品 · 请遵守版权与平台规则</span>
@@ -312,6 +312,8 @@ uvicorn app.main:app --port 8300</code></pre>
 
 <div class="toast" id="toast" role="status"></div>
 <iframe name="dl-frame" id="dl-frame" title="下载" hidden></iframe>
-<script src="./app.js"></script>
+<!-- 样式与脚本带版本号:旧版服务没发缓存头,浏览器可能一直用缓存的旧文件;改动后递增版本号 -->
+<script src="./logo.js?v=20270101b"></script>
+<script src="./app.js?v=20270101b"></script>
 </body>
 </html>

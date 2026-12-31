@@ -99,16 +99,12 @@ code { font-family: ui-monospace, Consolas, "SF Mono", Menlo, monospace; font-si
 .brand b { font-size: 20px; font-weight: 800; letter-spacing: -.4px; }
 .brand small { font-size: 12px; color: var(--sub); padding-left: 11px; border-left: 1px solid var(--line); white-space: nowrap; }
 .logo {
-  position: relative; width: 36px; height: 36px; border-radius: 11px; overflow: hidden;
-  display: grid; place-items: center; color: #fff;
-  background: linear-gradient(135deg, #178dff, #6141f4, #178dff);
-  background-size: 250% 250%;
-  animation: logo-flow 7s ease-in-out infinite;
-  box-shadow: 0 8px 18px -8px rgba(49, 92, 255, .7);
+  position: relative; width: 40px; height: 40px; border-radius: 12px; overflow: hidden; flex: none;
+  /* 深蓝底 + 线框圆环面;静态 logo.svg 作为无 JS 时的兜底,canvas 在其上实时绘制 */
+  background: #0d2740 url(./logo.svg) center / cover no-repeat;
+  box-shadow: 0 8px 18px -8px rgba(20, 120, 170, .75), inset 0 0 0 1px rgba(255, 255, 255, .08);
 }
-.logo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255, 255, 255, .28), transparent 55%); }
-.logo-ic { position: relative; z-index: 1; width: 18px; height: 18px; margin-left: 1px; }
-@keyframes logo-flow { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.logo-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .nav-links { margin-left: auto; display: flex; gap: 28px; }
 .nav-links a { font-size: 14px; font-weight: 500; text-decoration: none; opacity: .85; transition: color .15s, opacity .15s; }
 .nav-links a:hover { color: var(--blue); opacity: 1; }
@@ -385,8 +381,7 @@ details[open] summary::before { transform: rotate(45deg); }
 .site-footer { padding: 34px 0; border-top: 1px solid var(--line); }
 .foot { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; color: var(--sub); font-size: 13px; }
 .foot .brand b { font-size: 17px; }
-.foot .logo { width: 28px; height: 28px; border-radius: 8px; }
-.foot .logo-ic { width: 14px; height: 14px; }
+.foot .logo { width: 30px; height: 30px; border-radius: 9px; box-shadow: 0 4px 10px -5px rgba(20, 120, 170, .7), inset 0 0 0 1px rgba(255, 255, 255, .08); }
 .foot-links { display: inline-flex; align-items: center; gap: 18px; }
 .foot-links a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
 .foot-links a:hover { color: var(--blue); }
