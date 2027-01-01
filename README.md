@@ -31,11 +31,21 @@
 
 ## 截图
 
+### 应用界面
+
 | 解析完成：每个分辨率一个选项 | 点封面即可在线预览 |
 |---|---|
 | ![解析完成后的界面](docs/screenshots/home.png) | ![在线预览](docs/screenshots/preview.png) |
 | **深色主题** | **手机端** |
 | ![深色主题](docs/screenshots/dark.png) | <img src="docs/screenshots/mobile.png" width="320" alt="手机端"> |
+
+### 官网
+
+首屏之下，[官网](https://aidan-996.github.io/video-parser/)用两个区块说明「为什么用 VideoDL」：
+
+![官网「特色」区块：六张功能卡片](docs/screenshots/site-features.png)
+
+![官网「和其他方式比一比」区块](docs/screenshots/site-compare.png)
 
 ## 快速开始
 
